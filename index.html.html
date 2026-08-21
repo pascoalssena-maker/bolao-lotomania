@@ -226,15 +226,47 @@
     }
 
     // Ação do botão enviar
-    submitBtn.addEventListener('click', () => {
-      const name = userNameInput.value.trim();
-      const sortedNumbers = Array.from(selectedNumbers).sort((a, b) => a - b);
-      
-      alert(`Aposta de: ${name}
+    const SCRIPT_URL = "COLE_SUA_URL_AQUI";
 
-Números (${sortedNumbers.length}):
-${sortedNumbers.join(', ')}`);
+submitBtn.addEventListener('click', () => {
+  const name = userNameInput.value.trim();
+  const sortedNumbers = Array.from(selectedNumbers).sort((a, b) => a - b);
+
+  // Desabilita o botão para evitar envios duplicados
+  submitBtn.disabled = true;
+  submitBtn.textContent = "Enviando...";
+
+  fetch(SCRIPT_URL, {
+    method: "POST",
+    mode: "no-cors",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      nome: name,
+      numeros: sortedNumbers
+    })
+  })
+  .then(() => {
+    alert("Aposta registrada com sucesso na planilha!");
+    // Limpa o formulário após o envio
+    userNameInput.value = "";
+    selectedNumbers.clear();
+    const allButtons = document.querySelectorAll('.number-btn');
+    allButtons.forEach(btn => {
+      btn.classList.remove('selected');
+      btn.disabled = false;
     });
+    updateUI();
+    submitBtn.textContent = "Enviar Aposta";
+  })
+  .catch(error => {
+    alert("Erro ao enviar a aposta. Tente novamente.");
+    console.error(error);
+    submitBtn.disabled = false;
+    submitBtn.textContent = "Enviar Aposta";
+  });
+});
   </script>
 
 </body>
