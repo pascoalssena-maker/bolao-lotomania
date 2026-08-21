@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Volante Lotomania</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f4f9;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+      margin: 0;
+    }
+
+    .card {
+      background: white;
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      max-width: 480px;
+      width: 100%;
+    }
+
+    h2 {
+      color: #f78200;
+      text-align: center;
+      margin-top: 0;
+      margin-bottom: 20px;
+    }
+
+    /* Campo do Nome */
+    .field-group {
+      margin-bottom: 18px;
+    }
+
+    .field-group label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 6px;
+      color: #333;
+    }
+
+    .field-group input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 2px solid #ccc;
+      border-radius: 6px;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .field-group input:focus {
+      border-color: #f78200;
+    }
+
+    /* Contador */
+    .counter {
+      text-align: center;
+      font-size: 1.05rem;
+      font-weight: bold;
+      margin-bottom: 15px;
+      padding: 10px;
+      background-color: #fff3e0;
+      border-radius: 6px;
+      color: #e65100;
+      transition: all 0.2s;
+    }
+
+    /* Grade 10x10 estilo Lotomania */
+    .grid-volante {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 6px;
+    }
+
+    .number-btn {
+      aspect-ratio: 1;
+      border: 2px solid #ccc;
+      background-color: white;
+      border-radius: 4px;
+      font-weight: bold;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .number-btn:hover {
+      border-color: #f78200;
+    }
+
+    /* Estilo do número marcado */
+    .number-btn.selected {
+      background-color: #f78200;
+      color: white;
+      border-color: #f78200;
+    }
+
+    /* Estilo quando atinge o limite de 50 */
+    .number-btn:disabled:not(.selected) {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    button.submit-btn {
+      width: 100%;
+      margin-top: 20px;
+      padding: 12px;
+      background-color: #2e7d32;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    button.submit-btn:disabled {
+      background-color: #ccc;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h2>Volante Lotomania</h2>
+    
+    <!-- Campo de Nome -->
+    <div class="field-group">
+      <label for="userName">Seu Nome:</label>
+      <input type="text" id="userName" placeholder="Digite seu nome aqui..." autocomplete="off">
+    </div>
+
+    <!-- Contador de Números -->
+    <div class="counter" id="counterText">
+      Marcados: 0 / 50 (Faltam 50)
+    </div>
+
+    <!-- Grade dos Números -->
+    <div class="grid-volante" id="gridVolante"></div>
+
+    <!-- Botão Enviar -->
+    <button class="submit-btn" id="submitBtn" disabled>Enviar Aposta</button>
+  </div>
+
+  <script>
+    const TOTAL_REQUERIDO = 50;
+    const selectedNumbers = new Set();
+
+    const userNameInput = document.getElementById('userName');
+    const grid = document.getElementById('gridVolante');
+    const counterText = document.getElementById('counterText');
+    const submitBtn = document.getElementById('submitBtn');
+
+    // Gerar os botões de 00 a 99
+    for (let i = 0; i < 100; i++) {
+      const numStr = i.toString().padStart(2, '0');
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'number-btn';
+      btn.textContent = numStr;
+      btn.dataset.number = numStr;
+
+      btn.addEventListener('click', () => toggleNumber(btn, numStr));
+      grid.appendChild(btn);
+    }
+
+    // Listener para o campo de nome para atualizar a validação
+    userNameInput.addEventListener('input', updateUI);
+
+    function toggleNumber(btn, numStr) {
+      if (selectedNumbers.has(numStr)) {
+        selectedNumbers.delete(numStr);
+        btn.classList.remove('selected');
+      } else {
+        if (selectedNumbers.size < TOTAL_REQUERIDO) {
+          selectedNumbers.add(numStr);
+          btn.classList.add('selected');
+        }
+      }
+
+      updateUI();
+    }
+
+    function updateUI() {
+      const count = selectedNumbers.size;
+      const remaining = TOTAL_REQUERIDO - count;
+      const nameValue = userNameInput.value.trim();
+
+      // Atualiza o texto do contador
+      if (count === TOTAL_REQUERIDO) {
+        counterText.textContent = "✔ 50 números selecionados!";
+        counterText.style.backgroundColor = "#e8f5e9";
+        counterText.style.color = "#2e7d32";
+      } else {
+        counterText.textContent = `Marcados: ${count} / 50 (Faltam ${remaining})`;
+        counterText.style.backgroundColor = "#fff3e0";
+        counterText.style.color = "#e65100";
+      }
+
+      // O botão só fica ativo se o nome estiver preenchido E exatamente 50 números selecionados
+      if (count === TOTAL_REQUERIDO && nameValue !== '') {
+        submitBtn.disabled = false;
+      } else {
+        submitBtn.disabled = true;
+      }
+
+      // Desativa botões não selecionados quando chega a 50
+      const allButtons = document.querySelectorAll('.number-btn');
+      allButtons.forEach(btn => {
+        if (count >= TOTAL_REQUERIDO && !btn.classList.contains('selected')) {
+          btn.disabled = true;
+        } else {
+          btn.disabled = false;
+        }
+      });
+    }
+
+    // Ação do botão enviar
+    submitBtn.addEventListener('click', () => {
+      const name = userNameInput.value.trim();
+      const sortedNumbers = Array.from(selectedNumbers).sort((a, b) => a - b);
+      
+      alert(`Aposta de: ${name}
+
+Números (${sortedNumbers.length}):
+${sortedNumbers.join(', ')}`);
+    });
+  </script>
+
+</body>
+</html>
